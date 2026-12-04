@@ -41,6 +41,22 @@ public class DiscountTests
         Assert.Equal(120m, item.CurrentPrice(item.RenewsAt!.Value.AddDays(1))); // vencido el periodo, vuelve al catálogo
     }
 
+    [Theory]
+    [InlineData(ClientProductStatus.Vencido, 10)]
+    [InlineData(ClientProductStatus.Activo, -5)] // estado aún sin actualizar, pero el periodo ya terminó
+    public async Task Discount_on_an_expired_product_goes_to_the_renewal(ClientProductStatus status, int daysToEnd)
+    {
+        using var db = TestData.Db(out var seed);
+        var item = AddProduct(db, seed, status, DateTime.UtcNow.AddDays(daysToEnd));
+        Assert.Null(item.SetDiscount(25));
+        Assert.Null(item.DiscountEndsAt);
+        Assert.Equal((95m, 112.10m), (item.NextChargePrice(), item.NextChargeTotal(0.18m)));
+
+        await Payments(db).ApplyPaymentAsync(item, "ORD-REN", 95m, "USD", CancellationToken.None);
+        Assert.Equal(item.RenewsAt, item.DiscountEndsAt); // cubre el año recién pagado
+        Assert.Equal(120m, item.NextChargePrice());
+    }
+
     [Fact]
     public async Task Discount_can_be_given_when_assigning_and_is_validated()
     {

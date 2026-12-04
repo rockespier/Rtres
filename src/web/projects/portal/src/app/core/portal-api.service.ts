@@ -140,6 +140,16 @@ export interface SalesReportDto { baseImponible:number; igv:number; total:number
 export interface IgvMonthDto { mes:string; debitoFiscal:number; creditoFiscal:number; saldoAFavorAnterior:number; igvAPagar:number; saldoAFavorSiguiente:number; }
 /** Cobro de un cliente en Perú sin comprobante: no cuenta como venta hasta que se emita. */
 export interface UndocumentedPaymentDto { paymentId:string; clientId:string; clientName:string; fecha:string; amount:number; currency:string; totalPen:number; method:string; internalCode:string|null; }
+export interface AdminDashboardTax { period:string; igvPen:number; rentaPen:number; totalPen:number; dueDate:string|null; filedAt:string|null; }
+export interface AdminDashboardDto {
+  month:string; today:string;
+  tickets:{ id:string; code:string; clientId:string; clientName:string; title:string; status:string; createdAt:string }[];
+  renewals:{ id:string; clientId:string; clientName:string; productName:string; domainName:string|null; amount:number|null; currency:string; amountPen:number; status:string; dueAt:string; isManualBilling:boolean }[];
+  renewalsTotalPen:number;
+  expenses:{ id:string; description:string; categoryName:string; amount:number; currency:string; amountPen:number; date:string; paid:boolean }[];
+  expensesTotalPen:number; expensesPendingPen:number;
+  taxDue:AdminDashboardTax; taxCurrent:AdminDashboardTax; disclaimer:string;
+}
 export interface TaxSummaryReportDto { ventasGravadasPen:number; ventasNoGravadasPen:number; igvEstimado:number; rentaBasePen:number; rentaEstimada:number; ventasPersonaNaturalPen:number; cobrosSinComprobante:UndocumentedPaymentDto[]; cobrosExterior:UndocumentedPaymentDto[]; tasa:{igvRate:number;rentaRate:number}; disclaimer:string; igv:Omit<IgvMonthDto,'mes'> & { meses:IgvMonthDto[] }; }
 export type PurchaseDocumentType = 'Factura'|'NotaCredito'|'NotaDebito'|'Boleta'|'ReciboPorHonorarios'|'Extranjero'|'Otro';
 export interface PurchaseDto { id:string; issueDate:string; period:string; documentType:PurchaseDocumentType; series:string; number:string; supplierTaxId:string; supplierName:string; currency:string; taxBase:number; igv:number; nonTaxable:number; total:number; exchangeRate:number; totalPen:number; igvPen:number; givesTaxCredit:boolean; taxCreditPen:number; expenseId:string|null; notes:string|null; igvWarning:boolean; }
@@ -292,6 +302,7 @@ export class PortalApiService {
   deletePurchase(id:string,deleteExpense:boolean) { return this.http.delete<void>(`${this.base}/admin/purchases/${id}?deleteExpense=${deleteExpense}`); }
   importPurchases(file:File) { const data=new FormData();data.append('file',file);return this.http.post<ImportResult>(`${this.base}/admin/purchases/import`,data); }
   purchaseTemplate() { return this.http.get(`${this.base}/admin/purchases/import/template`,{responseType:'blob'}); }
+  getAdminDashboard(month:number,year:number) { return this.http.get<AdminDashboardDto>(`${this.base}/admin/dashboard${query({month,year})}`); }
   getTaxSummaryReport(month:number|undefined,year:number) { return this.http.get<TaxSummaryReportDto>(`${this.base}/admin/reports/tax-summary${query({month,year})}`); }
   getExpensesReport(month:number|undefined,year:number) { return this.http.get<ExpensesReportDto>(`${this.base}/admin/reports/expenses${query({month,year})}`); }
   getNetReport(month:number|undefined,year:number) { return this.http.get<NetReportDto>(`${this.base}/admin/reports/net${query({month,year})}`); }

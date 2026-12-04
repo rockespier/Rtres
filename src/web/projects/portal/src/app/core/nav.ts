@@ -22,6 +22,7 @@ export function navFor(role: PortalRole | undefined, viewingClient: string | nul
   if (role === 'SuperAdmin') {
     const groups: NavGroup[] = [
       { label: 'Operación', items: [
+        { label: 'Inicio', link: '/admin/dashboard', icon: 'home' },
         { label: 'Clientes', link: '/admin/clients', icon: 'building' },
         { label: 'Tickets', link: '/admin/tickets', icon: 'ticket' },
         { label: 'Pagos por confirmar', link: '/admin/transfer-reports', icon: 'wallet' },
@@ -51,4 +52,4 @@ export function navFor(role: PortalRole | undefined, viewingClient: string | nul
 }
 
 /** Pantalla de entrada según el rol. */
-export const homeFor = (role: PortalRole | undefined): string => role === 'SuperAdmin' ? '/admin/clients' : role === 'Cliente' ? '/tickets' : '/dashboard';
+export const homeFor = (role: PortalRole | undefined): string => role === 'SuperAdmin' ? '/admin/dashboard' : role === 'Cliente' ? '/tickets' : '/dashboard';

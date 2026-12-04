@@ -64,11 +64,11 @@ public static class ClientProductPricing
         item.HasAdjustment() && (item.DiscountEndsAt is null || now < item.DiscountEndsAt) ? item.Discount!.Value : 0m;
 
     /// <summary>
-    /// Fija (o quita, con null/0) el descuento. Si el producto ya tiene un periodo pagado (no está Pendiente), el
-    /// descuento cubre ese periodo y termina con él; si está Pendiente, se aplica al primer cobro. Un valor negativo es un
-    /// recargo: siempre queda para el próximo cobro. Devuelve el error de validación.
+    /// Fija (o quita, con null/0) el descuento. Si el producto tiene un periodo pagado en curso, el descuento cubre ese
+    /// periodo y termina con él; si está Pendiente, Vencido o su periodo ya terminó, se aplica al próximo cobro (la
+    /// renovación). Un valor negativo es un recargo: siempre queda para el próximo cobro. Devuelve el error de validación.
     /// </summary>
-    public static string? SetDiscount(this ClientProduct item, decimal? discount, Product? product = null)
+    public static string? SetDiscount(this ClientProduct item, decimal? discount, Product? product = null, DateTime? now = null)
     {
         if (discount is null or 0) { item.Discount = null; item.DiscountEndsAt = null; return null; }
         if (item.ListPrice(product) is not decimal list) return "El producto no tiene precio: no se le puede aplicar un descuento ni un recargo.";
@@ -77,9 +77,13 @@ public static class ClientProductPricing
         if (discount < 0 && !string.IsNullOrWhiteSpace(item.PayPalSubscriptionId) && item.Status is not (ClientProductStatus.Pendiente or ClientProductStatus.Cancelado))
             return "El producto tiene una suscripción de PayPal en curso: su precio no se puede subir con un recargo.";
         item.Discount = Math.Round(discount.Value, 2);
-        item.DiscountEndsAt = discount < 0 || item.Status == ClientProductStatus.Pendiente ? null : item.PeriodEnd() ?? NoEnd;
+        item.DiscountEndsAt = discount < 0 || !item.HasCurrentPaidPeriod(now ?? DateTime.UtcNow) ? null : item.PeriodEnd() ?? NoEnd;
         return null;
     }
+
+    /// <summary>Hay un periodo pagado que todavía corre: no está Pendiente ni Vencido y su fin (si tiene) no llegó.</summary>
+    private static bool HasCurrentPaidPeriod(this ClientProduct item, DateTime now) =>
+        item.Status is not (ClientProductStatus.Pendiente or ClientProductStatus.Vencido) && (item.PeriodEnd() is not DateTime end || now < end);
 
     /// <summary>
     /// Tras aplicar un pago (con la vigencia ya extendida): si el descuento estaba pendiente, ese pago lo usó y cubre el

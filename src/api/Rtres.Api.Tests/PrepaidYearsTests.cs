@@ -18,7 +18,7 @@ public class PrepaidYearsTests
         seed.Client.RequiresTaxDocument = true; db.SaveChanges();
         var renewsAt = new DateTime(2026, 10, 15, 12, 0, 0, DateTimeKind.Utc);
         var item = AddProduct(db, seed, BillingCycle.Anual, ClientProductStatus.PorVencer, renewsAt);
-        Assert.Null(item.SetDiscount(20)); db.SaveChanges(); // descuento del periodo actual: ya usado
+        Assert.Null(item.SetDiscount(20, now: renewsAt.AddMonths(-1))); db.SaveChanges(); // descuento del periodo actual: ya usado
 
         var ok = Assert.IsType<OkObjectResult>(await Admin(db).RegisterTransferPayment(item.Id, new TransferPaymentRequest(null, new DateOnly(2026, 9, 20), "OP-1", Years: 3), Payments(db), CancellationToken.None));
         Assert.Equal(renewsAt.AddYears(3), item.RenewsAt); // desde el vencimiento actual, sin perder días
