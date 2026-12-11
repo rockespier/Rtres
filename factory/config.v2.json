@@ -1,0 +1,10 @@
+{
+  "project_owner": "rockespier",
+  "project_number": 8,
+  "source_repository": "rockespier/R3-WordPress-Monitor",
+  "repositories": {
+    "rockespier/Rtres": {"path": ".", "base": "main"},
+    "rockespier/R3-WordPress-Monitor": {"path": "../WordPress-Monitor/R3-WordPress-Monitor", "base": "main"}
+  },
+  "factory_label": "factory"
+}

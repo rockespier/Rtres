@@ -26,3 +26,7 @@ Documentacion/informacion.md
 
 # Salida local de SonarScanner
 .sonarqube/
+
+# Python bytecode
+__pycache__/
+*.pyc
