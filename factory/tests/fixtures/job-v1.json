@@ -1,0 +1,16 @@
+{
+  "id": "001-example",
+  "issue": 12,
+  "issue_url": "https://github.com/rockespier/Rtres/issues/12",
+  "title": "Fixture sintético",
+  "worktree": ".worktrees/001-example",
+  "branch": "factory/001-example",
+  "stage": "build",
+  "round": 1,
+  "round_limit": 3,
+  "pr": 4,
+  "intake": null,
+  "agents": null,
+  "reviews": {},
+  "cost_usd": 0
+}
